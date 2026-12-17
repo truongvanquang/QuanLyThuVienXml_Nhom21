@@ -1,0 +1,114 @@
+@inject XmlThuVienService XmlService
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var xsdCheck = XmlService.ValidateCurrentFile();
+    var userDisplayName = Context.Session.GetString("UserDisplayName") ?? "Trương Văn Quang";
+    var userRole = Context.Session.GetString("UserRole") ?? "Admin";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — UTE LIBRARY &amp; STORE</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-badge">ĐH SƯ PHẠM KỸ THUẬT — ĐH ĐÀ NẴNG</div>
+                <h1 class="brand-title">UTE LIBRARY &amp; STORE</h1>
+                <div class="brand-subtitle">Công nghệ XML • Lớp 126CNX01</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item @(currentController == "Home" ? "active" : "")"
+                   asp-controller="Home" asp-action="Index">
+                    <span class="nav-icon">🏠</span>
+                    <span>Trang chủ KPI (XSLT)</span>
+                </a>
+                <a class="nav-item @(currentController == "Sach" ? "active" : "")"
+                   asp-controller="Sach" asp-action="QuanLyXml">
+                    <span class="nav-icon">📚</span>
+                    <span>Quản lý Sách (XML)</span>
+                </a>
+                <a class="nav-item @(currentController == "DocGia" ? "active" : "")"
+                   asp-controller="DocGia" asp-action="DanhSach">
+                    <span class="nav-icon">🪪</span>
+                    <span>Hồ sơ Độc giả</span>
+                </a>
+                <a class="nav-item @(currentController == "PhieuMuon" ? "active" : "")"
+                   asp-controller="PhieuMuon" asp-action="MuonTra">
+                    <span class="nav-icon">🔄</span>
+                    <span>Mượn – Trả &amp; Phạt</span>
+                </a>
+                <a class="nav-item @(currentController == "HoaDon" ? "active" : "")"
+                   asp-controller="HoaDon" asp-action="BanSachXslt">
+                    <span class="nav-icon">🧾</span>
+                    <span>Bán sách &amp; Hóa đơn</span>
+                </a>
+                <a class="nav-item @(currentController == "TimKiem" ? "active" : "")"
+                   asp-controller="TimKiem" asp-action="LiveSearch">
+                    <span class="nav-icon">🔍</span>
+                    <span>Live Search &amp; XPath</span>
+                </a>
+                <a class="nav-item @(currentController == "DuLieuXml" ? "active" : "")"
+                   asp-controller="DuLieuXml" asp-action="NhapXuat">
+                    <span class="nav-icon">🛡️</span>
+                    <span>Nhập/Xuất XML &amp; SQL</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-row">
+                    <span class="dot dot-blue"></span>
+                    <span>CSDL: <strong>dbQuanLyThuVien (SQL)</strong></span>
+                </div>
+                <div class="status-row">
+                    <span class="dot @(xsdCheck.HopLe ? "dot-green" : "dot-red")"></span>
+                    <span>Dữ liệu: <strong>ThuVien.xml (@(xsdCheck.HopLe ? "XSD OK" : "XSD LỖI"))</strong></span>
+                </div>
+                <div class="status-row">
+                    <span class="dot dot-green"></span>
+                    <span>Tài khoản: <strong>@userDisplayName</strong></span>
+                </div>
+                <div class="sidebar-account-actions">
+                    <span style="color:#93C5FD; font-size:11.5px;">Vai trò: @userRole</span>
+                    <a asp-controller="Account" asp-action="Login">Đổi vai trò / Đăng nhập</a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-content">
+            <header class="topbar">
+                <h2 class="topbar-title">@ViewData["Title"]</h2>
+                <div class="topbar-meta">
+                    <span class="badge badge-soft">Nhóm STT 21 • .NET 8 + XML</span>
+                    <span class="badge @(xsdCheck.HopLe ? "badge-success" : "badge-danger")">
+                        @(xsdCheck.HopLe ? "✓ ThuVien.xsd Valid" : "✗ ThuVien.xsd Invalid")
+                    </span>
+                    <a class="btn btn-outline btn-sm" asp-controller="Account" asp-action="Login">
+                        👤 @userDisplayName (@userRole)
+                    </a>
+                </div>
+            </header>
+
+            <main class="page-body">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

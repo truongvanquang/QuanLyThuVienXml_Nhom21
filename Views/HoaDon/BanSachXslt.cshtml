@@ -1,0 +1,153 @@
+@model List<HoaDon>
+@{
+    ViewData["Title"] = "Bán sách trực tuyến & Hóa đơn XSLT (BR04)";
+    var dsDocGia = ViewBag.DanhSachDocGia as List<DocGia> ?? new List<DocGia>();
+    var dsSach = ViewBag.DanhSachSach as List<Sach> ?? new List<Sach>();
+    string nextMaHd = ViewBag.NextMaHoaDon ?? "HD002";
+    string? selectedMaHd = ViewBag.SelectedMaHoaDon as string;
+    string? invoiceHtml = ViewBag.InvoiceHtml as string;
+}
+
+<div class="grid-split">
+    <!-- CỘT TRÁI: FORM LẬP HÓA ĐƠN & LỊCH SỬ HÓA ĐƠN -->
+    <div class="no-print">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-title">Lập Đơn bán sách mới (@nextMaHd)</h3>
+                    <p class="card-subtitle">Trừ tồn kho tự động, lưu vào ThuVien.xml và kết xuất ngay qua ThuVien.xsl</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <form asp-action="LapHoaDon" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Khách hàng / Độc giả (tùy chọn)</label>
+                            <select name="maDocGia" class="form-control">
+                                <option value="">-- Khách vãng lai --</option>
+                                @foreach (var dg in dsDocGia)
+                                {
+                                    <option value="@dg.MaDocGia">@dg.MaDocGia — @dg.HoTen</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ghi chú đơn hàng</label>
+                            <input name="ghiChu" class="form-control" placeholder="VD: Mua giáo trình học kỳ II" />
+                        </div>
+                    </div>
+
+                    <label style="display:block; font-size:13px; font-weight:600; color:#2C3A4E; margin-bottom:6px;">
+                        Danh sách sách chọn mua
+                    </label>
+                    <div id="saleRows">
+                        <div class="line-row">
+                            <select name="maSachList" class="form-control" required>
+                                @foreach (var s in dsSach)
+                                {
+                                    <option value="@s.MaSach">@s.MaSach — @s.TenSach (@s.DonGia.ToString("N0") đ | Tồn: @s.SoLuongTon)</option>
+                                }
+                            </select>
+                            <input name="soLuongList" type="number" min="1" value="1" class="form-control" required />
+                            <button type="button" class="btn btn-outline btn-sm" onclick="removeSaleRow(this)">Xóa</button>
+                        </div>
+                    </div>
+
+                    <div class="btn-row" style="margin-top:10px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="addSaleRow()">+ Thêm sách</button>
+                        <button type="submit" class="btn btn-primary">🛒 Tạo Hóa đơn &amp; Xuất XSLT</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Danh sách Hóa đơn đã lập (@Model.Count)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Khách hàng &amp; Ngày lập</th>
+                            <th class="text-right">Tổng tiền</th>
+                            <th class="text-right">Chứng từ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hd in Model)
+                        {
+                            <tr style="background:@(hd.MaHoaDon == selectedMaHd ? "#EEF4FF" : "")">
+                                <td><span class="code-pill">@hd.MaHoaDon</span></td>
+                                <td>
+                                    <div class="fw-bold">@hd.TenKhachHang</div>
+                                    <div class="book-meta">@hd.NgayLap.ToString("dd/MM/yyyy HH:mm") • @hd.TongSoCuon cuốn</div>
+                                </td>
+                                <td class="text-right fw-bold">@hd.TongTien.ToString("N0") đ</td>
+                                <td class="text-right">
+                                    <div class="btn-row" style="justify-content:flex-end;">
+                                        <a class="btn btn-primary btn-sm" asp-action="BanSachXslt" asp-route-maHoaDon="@hd.MaHoaDon">Xem XSLT</a>
+                                        <a class="btn btn-outline btn-sm" asp-action="TaiXmlHoaDon" asp-route-maHoaDon="@hd.MaHoaDon">⬇ XML</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: XEM TRƯỚC HÓA ĐƠN XSLT CHUẨN IN ẤN -->
+    <div>
+        <div class="card">
+            <div class="card-header no-print">
+                <div>
+                    <h3 class="card-title">Chứng từ Hóa đơn XSLT (@selectedMaHd)</h3>
+                    <p class="card-subtitle">Kết xuất bởi XslCompiledTransform từ ThuVien.xml + ThuVien.xsl</p>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(selectedMaHd))
+                {
+                    <div class="btn-row">
+                        <a class="btn btn-outline btn-sm" asp-action="TaiXmlHoaDon" asp-route-maHoaDon="@selectedMaHd">
+                            ⬇ Tải @(selectedMaHd).xml
+                        </a>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                            🖨️ In hóa đơn
+                        </button>
+                    </div>
+                }
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrWhiteSpace(invoiceHtml))
+                {
+                    @Html.Raw(invoiceHtml)
+                }
+                else
+                {
+                    <div class="alert alert-info">Chưa có hóa đơn nào để hiển thị.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addSaleRow() {
+            const container = document.getElementById("saleRows");
+            const firstRow = container.querySelector(".line-row");
+            const clone = firstRow.cloneNode(true);
+            clone.querySelector("input[type='number']").value = 1;
+            container.appendChild(clone);
+        }
+        function removeSaleRow(btn) {
+            const container = document.getElementById("saleRows");
+            if (container.querySelectorAll(".line-row").length > 1) {
+                btn.closest(".line-row").remove();
+            }
+        }
+    </script>
+}

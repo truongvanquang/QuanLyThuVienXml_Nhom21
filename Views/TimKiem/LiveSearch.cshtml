@@ -1,0 +1,107 @@
+@{
+    ViewData["Title"] = "Tìm kiếm tức thì (AJAX Live Search + DOMParser) & XPath (BR05)";
+}
+
+<!-- PHẦN 1: AJAX LIVE SEARCH SONG SONG MÃ XML GỐC -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">AJAX Live Search — Web API trả về application/xml</h3>
+            <p class="card-subtitle" id="searchStatusText">Gõ từ khóa (Mã sách, Tên sách, Tác giả, ISBN) • Debounce 250ms • Phân tích DOMParser</p>
+        </div>
+        <span class="badge badge-navy" id="resultCountBadge">Đang tải...</span>
+    </div>
+    <div class="card-body">
+        <div class="form-group" style="margin-bottom:16px;">
+            <input id="liveSearchInput"
+                   type="text"
+                   class="form-control"
+                   style="font-size:15.5px; padding:12px 15px;"
+                   placeholder="🔎 Nhập từ khóa cần tìm (VD: XML, Quang, S002, 978-604, VSTEP)..."
+                   autocomplete="off" />
+        </div>
+
+        <div class="grid-split">
+            <div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Tên sách &amp; ISBN</th>
+                                <th>Thể loại</th>
+                                <th>Tác giả</th>
+                                <th class="text-right">Đơn giá</th>
+                                <th>Tồn kho</th>
+                            </tr>
+                        </thead>
+                        <tbody id="liveSearchTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">Đang truy vấn Web API XML...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <strong style="font-size:13px; color:#0B2E6B;">Mã XML thô trả về từ GET /api/sach/search-xml</strong>
+                    <span class="badge badge-soft">application/xml</span>
+                </div>
+                <pre class="xml-code-box" id="rawXmlOutput">Đang chờ dữ liệu XML...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PHẦN 2: THỰC THI 6 BIỂU THỨC XPATH MẪU (XP01..XP06) -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Trình thực thi truy vấn XPath trên App_Data/ThuVien.xml (XP01..XP06)</h3>
+            <p class="card-subtitle">Prefix namespace mặc định: <code>tv = http://ute.udn.vn/xml/QuanLyThuVien</code></p>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="xpath-buttons">
+            <button type="button" class="xpath-chip" data-xpath="//tv:DanhSachSach/tv:Sach">
+                XP01: Toàn bộ sách
+            </button>
+            <button type="button" class="xpath-chip" data-xpath="//tv:Sach[@@MaTheLoai='TL01']/tv:TenSach/text()">
+                XP02: Tên sách CNTT (TL01)
+            </button>
+            <button type="button" class="xpath-chip" data-xpath="//tv:Sach[tv:SoLuongTon &lt; 5]">
+                XP03: Sách sắp hết (&lt; 5)
+            </button>
+            <button type="button" class="xpath-chip" data-xpath="//tv:PhieuMuon[tv:TrangThai='Quá hạn']">
+                XP04: Phiếu mượn quá hạn
+            </button>
+            <button type="button" class="xpath-chip" data-xpath="sum(//tv:DanhSachSach/tv:Sach/tv:SoLuongTon)">
+                XP05: Tổng số cuốn tồn kho
+            </button>
+            <button type="button" class="xpath-chip" data-xpath="sum(//tv:DanhSachHoaDon/tv:HoaDon/tv:TongTien)">
+                XP06: Tổng doanh thu bán sách
+            </button>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+            <input id="xpathExpressionInput"
+                   type="text"
+                   class="form-control"
+                   style="font-family:Consolas, monospace;"
+                   placeholder="Nhập biểu thức XPath tùy biến..." />
+            <button type="button" id="runXPathBtn" class="btn btn-primary">▶ Chạy XPath</button>
+        </div>
+
+        <div id="xpathSummary" class="alert alert-info" style="margin-bottom:12px;">
+            Chọn một nút XP01..XP06 ở trên để thực thi truy vấn XPath trực tiếp trên <code>ThuVien.xml</code>.
+        </div>
+
+        <pre class="xml-code-box" id="xpathXmlOutput" style="max-height:360px;"></pre>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/live-search.js" asp-append-version="true"></script>
+}

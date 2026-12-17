@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Trang chủ KPI & Danh mục sách (XSLT)";
+    bool sqlOk = ViewBag.SqlKetNoi ?? false;
+    string sqlMsg = ViewBag.SqlThongBao ?? "";
+}
+
+<div class="alert @(sqlOk ? "alert-info" : "alert-warning")" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div>
+        <strong>Trạng thái lưu trữ song song XML &amp; SQL Server:</strong> @sqlMsg
+    </div>
+    <div class="btn-row">
+        <a class="btn btn-primary btn-sm" asp-controller="Sach" asp-action="QuanLyXml">+ Quản lý Sách XML</a>
+        <a class="btn btn-outline btn-sm" asp-controller="TimKiem" asp-action="LiveSearch">🔍 Live Search &amp; XPath</a>
+        <a class="btn btn-outline btn-sm" asp-controller="DuLieuXml" asp-action="NhapXuat">🛡️ Kiểm tra XSD &amp; Đồng bộ SQL</a>
+    </div>
+</div>
+
+@Html.Raw(ViewBag.XsltDashboardHtml)
