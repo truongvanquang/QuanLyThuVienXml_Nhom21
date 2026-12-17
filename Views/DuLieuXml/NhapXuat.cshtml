@@ -1,0 +1,139 @@
+@model KetQuaXsdViewModel
+@{
+    ViewData["Title"] = "Nhập / Xuất XML, Kiểm tra XSD & Đồng bộ SQL Server (BR01 & BR06)";
+}
+
+<!-- TRẠNG THÁI KẾT NỐI SQL SERVER & TẢI TỆP MẪU -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Trạng thái SQL Server &amp; Bộ công cụ tải tệp XML / XSD</h3>
+            <p class="card-subtitle">@Model.ThongBaoSql</p>
+        </div>
+        <span class="badge @(Model.SqlKetNoiDuoc ? "badge-success" : "badge-warning")">
+            @(Model.SqlKetNoiDuoc ? "✓ SQL Server Online" : "⚠ SQL Server Offline (XML độc lập)")
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="btn-row">
+            <a class="btn btn-outline" asp-action="TaiThuVienXml">⬇ Tải ThuVien.xml hiện tại</a>
+            <a class="btn btn-outline" asp-action="TaiThuVienXsd">⬇ Tải lược đồ ThuVien.xsd</a>
+            <a class="btn btn-danger" asp-action="TaiMauLoiXsd">
+                ⚠ Tải tệp mẫu lỗi XSD (Sach_Import_Test.xml)
+            </a>
+            <form asp-action="NapMauLoiDeKiemThu" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning">
+                    🧪 Nạp nhanh Sach_Import_Test.xml kiểm thử chặn lỗi
+                </button>
+            </form>
+            <form asp-action="XuatTuSqlRaXml" method="post" style="display:inline;">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary">
+                    📤 Xuất SQL Server → ThuVien.xml (FOR XML PATH)
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.KetQuaDongBo))
+{
+    <div class="alert @(Model.DongBoThanhCong ? "alert-success" : "alert-danger")">
+        <strong>Kết quả đồng bộ SQL Server:</strong> @Model.KetQuaDongBo
+    </div>
+}
+
+<div class="grid-split">
+    <!-- CỘT TRÁI: NẠP TỆP XML & KIỂM TRA HỢP LỆ XSD -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Nạp tệp XML kiểm tra hợp lệ theo ThuVien.xsd</h3>
+                <p class="card-subtitle">Tự động báo lỗi chính xác từng Dòng / Cột và khóa đồng bộ SQL nếu có lỗi</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <form asp-action="KiemTraXsd" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label>Chọn tệp .xml từ máy tính (VD: Sach_Import_Test.xml hoặc ThuVien.xml)</label>
+                    <input type="file" name="xmlFile" accept=".xml" class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label>Hoặc chỉnh sửa / dán trực tiếp mã XML bên dưới:</label>
+                    <textarea name="rawXmlContent" rows="13" class="form-control" style="font-family:Consolas, monospace; font-size:12.5px;">@Model.NoiDungXml</textarea>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary">🛡️ Kiểm tra hợp lệ XSD</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: KẾT QUẢ KIỂM TRA XSD & NÚT ĐỒNG BỘ SQL SERVER (KHÓA KHI LỖI) -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Báo cáo kiểm tra XSD — @Model.TenTep</h3>
+                <p class="card-subtitle">Quy tắc BR06: Khóa nút Đồng bộ vào SQL Server nếu có bất kỳ lỗi XSD nào</p>
+            </div>
+            <span class="badge @(Model.HopLe ? "badge-success" : "badge-danger")">
+                @(Model.HopLe ? "✓ XSD HỢP LỆ" : $"✗ {Model.DanhSachLoi.Count} LỖI XSD")
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="alert @(Model.HopLe ? "alert-success" : "alert-danger")">
+                <strong>@Model.ThongBao</strong>
+            </div>
+
+            @if (!Model.HopLe && Model.DanhSachLoi.Count > 0)
+            {
+                <div style="margin-bottom:16px;">
+                    <strong style="color:#C62828; display:block; margin-bottom:8px;">Chi tiết lỗi theo Dòng / Cột (XDocument.Load + LoadOptions.SetLineInfo):</strong>
+                    <div style="background:#FFF5F5; border:1px solid #F5B5B5; border-radius:8px; padding:12px; font-family:Consolas, monospace; font-size:12.5px; color:#991B1B;">
+                        @foreach (var err in Model.DanhSachLoi)
+                        {
+                            <div style="margin-bottom:6px;">• @err</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div style="border-top:1px solid #EAF0F6; padding-top:16px;">
+                <h4 style="margin:0 0 8px; color:#0F294A;">Đồng bộ 2 chiều XML ↔ SQL Server</h4>
+                <p style="font-size:13px; color:#5B6B82; margin-top:0;">
+                    Gọi Stored Procedure <code>dbo.sp_DongBoSachTuXml</code> sử dụng <code>sp_xml_preparedocument</code>, <code>OPENXML</code> và <code>MERGE INTO tbSach</code>.
+                </p>
+
+                <div class="btn-row">
+                    <form asp-action="DongBoVaoSql" method="post" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="noiDungXml" value="@Model.NoiDungXml" />
+                        <input type="hidden" name="tenTep" value="@Model.TenTep" />
+                        <button type="submit"
+                                class="btn @(Model.HopLe ? "btn-success" : "btn-danger")"
+                                @(Model.HopLe ? "" : "disabled")>
+                            @(Model.HopLe
+                                ? "📥 Đồng bộ vào SQL Server (OPENXML)"
+                                : "🔒 Đã khóa Đồng bộ vào SQL Server (Lỗi XSD)")
+                        </button>
+                    </form>
+
+                    @if (Model.HopLe && Model.DaKiemTraTepTaiLen)
+                    {
+                        <form asp-action="LuuThanhThuVienXml" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="noiDungXml" value="@Model.NoiDungXml" />
+                            <button type="submit" class="btn btn-outline">
+                                💾 Lưu làm App_Data/ThuVien.xml
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
