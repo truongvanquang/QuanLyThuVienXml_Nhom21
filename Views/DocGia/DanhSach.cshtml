@@ -1,0 +1,113 @@
+@model List<DocGia>
+@{
+    ViewData["Title"] = "Quản lý Hồ sơ Độc giả & Gia hạn thẻ";
+    string nextMaDg = ViewBag.NextMaDocGia ?? "DG005";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Thêm hồ sơ Độc giả mới vào ThuVien.xml</h3>
+            <p class="card-subtitle">Kiểm tra mẫu mã DG[0-9]{3} và số điện thoại 0[0-9]{9} bằng ThuVien.xsd</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-action="ThemDocGia" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Mã độc giả</label>
+                    <input name="MaDocGia" value="@nextMaDg" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Họ và tên</label>
+                    <input name="HoTen" class="form-control" required placeholder="Nguyễn Văn A" />
+                </div>
+                <div class="form-group">
+                    <label>Ngày sinh</label>
+                    <input name="NgaySinh" type="date" value="2005-01-15" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input name="Email" type="email" class="form-control" required placeholder="sv@ute.udn.vn" />
+                </div>
+                <div class="form-group">
+                    <label>Điện thoại (10 số bắt đầu 0)</label>
+                    <input name="DienThoai" class="form-control" required placeholder="0905111222" />
+                </div>
+                <div class="form-group">
+                    <label>Ngày cấp thẻ</label>
+                    <input name="NgayCapThe" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Hạn thẻ</label>
+                    <input name="HanThe" type="date" value="@DateTime.Today.AddMonths(12).ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">➕ Thêm độc giả (Validate XSD)</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Danh sách Độc giả (@Model.Count hồ sơ)</h3>
+            <p class="card-subtitle">Độc giả hết hạn thẻ (ví dụ DG004) sẽ bị từ chối khi lập phiếu mượn theo BR03 cho đến khi gia hạn</p>
+        </div>
+        <div class="btn-row">
+            <span class="badge badge-success">Còn hạn: @Model.Count(d => !d.IsHetHan)</span>
+            <span class="badge badge-danger">Hết hạn: @Model.Count(d => d.IsHetHan)</span>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã ĐG</th>
+                    <th>Họ tên &amp; Ngày sinh</th>
+                    <th>Liên hệ</th>
+                    <th>Ngày cấp thẻ</th>
+                    <th>Hạn thẻ</th>
+                    <th>Trạng thái thẻ</th>
+                    <th class="text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var dg in Model)
+                {
+                    <tr>
+                        <td><span class="code-pill">@dg.MaDocGia</span></td>
+                        <td>
+                            <div class="book-title">@dg.HoTen</div>
+                            <div class="book-meta">Sinh ngày: @dg.NgaySinh.ToString("dd/MM/yyyy")</div>
+                        </td>
+                        <td>
+                            <div>@dg.Email</div>
+                            <div class="book-meta">ĐT: @dg.DienThoai</div>
+                        </td>
+                        <td>@dg.NgayCapThe.ToString("dd/MM/yyyy")</td>
+                        <td class="fw-bold" style="color:@(dg.IsHetHan ? "#C62828" : "#0F8A5F")">
+                            @dg.HanThe.ToString("dd/MM/yyyy")
+                        </td>
+                        <td>
+                            <span class="badge @(dg.IsHetHan ? "badge-danger" : "badge-success")">
+                                @(dg.IsHetHan ? "⚠ Hết hạn thẻ" : "✓ Còn hiệu lực")
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <form asp-action="GiaHanThe" method="post" style="display:inline;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="maDocGia" value="@dg.MaDocGia" />
+                                <input type="hidden" name="soThang" value="6" />
+                                <button type="submit" class="btn @(dg.IsHetHan ? "btn-warning" : "btn-outline") btn-sm">
+                                    🔄 Gia hạn thẻ (+6 tháng)
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

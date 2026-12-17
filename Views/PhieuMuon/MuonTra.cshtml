@@ -1,0 +1,160 @@
+@model List<PhieuMuon>
+@{
+    ViewData["Title"] = "Quản lý Mượn – Trả sách & Tính phí phạt (BR03)";
+    var dsDocGia = ViewBag.DanhSachDocGia as List<DocGia> ?? new List<DocGia>();
+    var dsSach = ViewBag.DanhSachSach as List<Sach> ?? new List<Sach>();
+    string nextMaPhieu = ViewBag.NextMaPhieu ?? "PM003";
+}
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Lập Phiếu mượn mới (@nextMaPhieu)</h3>
+            <p class="card-subtitle">BR03: Tự động từ chối nếu thẻ độc giả hết hạn (VD: DG004) hoặc tồn kho không đủ • Số lượng 1..5 cuốn/đầu sách</p>
+        </div>
+    </div>
+    <div class="card-body">
+        <form asp-action="LapPhieuMuon" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Độc giả mượn sách</label>
+                    <select name="maDocGia" class="form-control" required>
+                        @foreach (var dg in dsDocGia)
+                        {
+                            <option value="@dg.MaDocGia">
+                                @dg.MaDocGia — @dg.HoTen (Hạn: @dg.HanThe.ToString("dd/MM/yyyy") @(dg.IsHetHan ? "— HẾT HẠN!" : ""))
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ngày mượn</label>
+                    <input name="ngayMuon" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label>Ngày hẹn trả</label>
+                    <input name="ngayHenTra" type="date" value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+            </div>
+
+            <label style="display:block; font-size:13px; font-weight:600; color:#2C3A4E; margin-bottom:6px;">
+                Chi tiết đầu sách mượn (Trừ tồn kho ngay khi lưu)
+            </label>
+            <div id="borrowRows">
+                <div class="line-row">
+                    <select name="maSachList" class="form-control" required>
+                        @foreach (var s in dsSach)
+                        {
+                            <option value="@s.MaSach">@s.MaSach — @s.TenSach (Tồn: @s.SoLuongTon)</option>
+                        }
+                    </select>
+                    <input name="soLuongList" type="number" min="1" max="5" value="1" class="form-control" required />
+                    <button type="button" class="btn btn-outline btn-sm" onclick="removeRow(this)">Xóa</button>
+                </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:10px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="addBorrowRow()">+ Thêm dòng sách</button>
+                <button type="submit" class="btn btn-primary">📝 Lập phiếu mượn &amp; Trừ kho XML</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Danh sách Phiếu mượn (@Model.Count phiếu)</h3>
+            <p class="card-subtitle">Khi trả sách: hoàn trả tồn kho, chèn &lt;NgayTraThucTe&gt; bằng AddAfterSelf đúng thứ tự XSD &amp; tính phạt 5.000đ/cuốn/ngày trễ</p>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã phiếu</th>
+                    <th>Độc giả</th>
+                    <th>Thời gian mượn / trả</th>
+                    <th>Chi tiết sách mượn</th>
+                    <th>Trạng thái</th>
+                    <th class="text-right">Tiền phạt</th>
+                    <th>Xử lý Trả sách</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pm in Model)
+                {
+                    var badgeClass = pm.TrangThai == "Đã trả"
+                        ? "badge-success"
+                        : (pm.TrangThai == "Quá hạn" ? "badge-danger" : "badge-warning");
+                    <tr>
+                        <td><span class="code-pill">@pm.MaPhieuMuon</span></td>
+                        <td>
+                            <div class="fw-bold">@pm.TenDocGia</div>
+                            <div class="book-meta">Mã: @pm.MaDocGia</div>
+                        </td>
+                        <td>
+                            <div>Mượn: <strong>@pm.NgayMuon.ToString("dd/MM/yyyy")</strong></div>
+                            <div>Hẹn trả: <strong>@pm.NgayHenTra.ToString("dd/MM/yyyy")</strong></div>
+                            @if (pm.NgayTraThucTe.HasValue)
+                            {
+                                <div style="color:#0F8A5F;">Trả thực tế: <strong>@pm.NgayTraThucTe.Value.ToString("dd/MM/yyyy")</strong></div>
+                            }
+                        </td>
+                        <td>
+                            @foreach (var muc in pm.ChiTietMuon)
+                            {
+                                <div style="margin-bottom:3px;">
+                                    <span class="code-pill">@muc.MaSach</span> @muc.TenSach (<strong>SL: @muc.SoLuong</strong>)
+                                    @if (!string.IsNullOrWhiteSpace(muc.TinhTrangKhiTra))
+                                    {
+                                        <span class="book-meta"> — @muc.TinhTrangKhiTra</span>
+                                    }
+                                </div>
+                            }
+                        </td>
+                        <td><span class="badge @badgeClass">@pm.TrangThai</span></td>
+                        <td class="text-right fw-bold" style="color:@(pm.TienPhat > 0 ? "#C62828" : "#0F8A5F")">
+                            @pm.TienPhat.ToString("N0") đ
+                        </td>
+                        <td>
+                            @if (pm.TrangThai != "Đã trả")
+                            {
+                                <form asp-action="TraSach" method="post" style="display:flex; flex-direction:column; gap:6px; min-width:190px;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maPhieuMuon" value="@pm.MaPhieuMuon" />
+                                    <input name="ngayTraThucTe" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" style="padding:5px 8px; font-size:12.5px;" />
+                                    <input name="tinhTrangKhiTra" value="Nguyên vẹn" class="form-control" style="padding:5px 8px; font-size:12.5px;" placeholder="Tình trạng khi trả" />
+                                    <button type="submit" class="btn btn-success btn-sm">✓ Xác nhận Trả &amp; Tính phạt</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="book-meta">Đã hoàn tất hoàn kho</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addBorrowRow() {
+            const container = document.getElementById("borrowRows");
+            const firstRow = container.querySelector(".line-row");
+            const clone = firstRow.cloneNode(true);
+            clone.querySelector("input[type='number']").value = 1;
+            container.appendChild(clone);
+        }
+        function removeRow(btn) {
+            const container = document.getElementById("borrowRows");
+            if (container.querySelectorAll(".line-row").length > 1) {
+                btn.closest(".line-row").remove();
+            }
+        }
+    </script>
+}

@@ -1,0 +1,111 @@
+@model LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập hệ thống — UTE LIBRARY &amp; STORE</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div style="text-align:center; margin-bottom:20px;">
+                <span class="badge badge-navy">ĐH SƯ PHẠM KỸ THUẬT — ĐH ĐÀ NẴNG</span>
+                <h1 style="margin:10px 0 4px; color:#0B2E6B; font-size:24px;">UTE LIBRARY &amp; STORE</h1>
+                <p style="margin:0; color:#5B6B82; font-size:13.5px;">
+                    Hệ thống Quản lý Thư viện &amp; Bán sách trực tuyến • Công nghệ XML (126CNX01 — Nhóm 21)
+                </p>
+            </div>
+
+            @if (Model.XsdHopLe)
+            {
+                <div class="alert alert-success" style="margin-bottom:16px;">
+                    <strong>✓ Trạng thái ThuVien.xsd:</strong> @Model.ThongBaoXsd
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger" style="margin-bottom:16px;">
+                    <strong>✗ Lỗi toàn vẹn ThuVien.xsd:</strong> @Model.ThongBaoXsd
+                    @foreach (var err in Model.DanhSachLoiXsd)
+                    {
+                        <div>@err</div>
+                    }
+                </div>
+            }
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+
+            <div style="font-size:13px; font-weight:700; color:#2C3A4E;">Chọn nhanh tài khoản mẫu theo 3 vai trò:</div>
+            <div class="role-quick-grid">
+                <button type="button" class="role-btn selected" onclick="selectRole('Admin', 'admin.quang@ute.udn.vn', this)">
+                    <strong>Admin</strong>
+                    <span>admin.quang@ute.udn.vn</span>
+                </button>
+                <button type="button" class="role-btn" onclick="selectRole('Thủ thư / Bán hàng', 'thuthu.phi@ute.udn.vn', this)">
+                    <strong>Thủ thư / Bán hàng</strong>
+                    <span>thuthu.phi@ute.udn.vn</span>
+                </button>
+                <button type="button" class="role-btn" onclick="selectRole('Độc giả / Khách', 'DG003', this)">
+                    <strong>Độc giả / Khách</strong>
+                    <span>DG003</span>
+                </button>
+            </div>
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="form-group">
+                    <label asp-for="VaiTro">Vai trò truy cập</label>
+                    <select asp-for="VaiTro" id="roleSelect" class="form-control">
+                        <option value="Admin">Admin (Toàn quyền quản trị XML &amp; SQL)</option>
+                        <option value="Thủ thư / Bán hàng">Thủ thư / Bán hàng (Mượn trả &amp; Hóa đơn XSLT)</option>
+                        <option value="Độc giả / Khách">Độc giả / Khách (Tra cứu AJAX Live Search)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="TaiKhoan">Tài khoản / Mã độc giả</label>
+                    <input asp-for="TaiKhoan" id="accountInput" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MatKhau">Mật khẩu</label>
+                    <input asp-for="MatKhau" type="password" value="123456" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;">
+                    Đăng nhập vào Hệ thống
+                </button>
+            </form>
+
+            <div style="text-align:center; margin-top:16px;">
+                <a asp-controller="Home" asp-action="Index" style="font-size:13px; color:#5B6B82;">
+                    ← Quay lại Trang chủ KPI (XSLT)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectRole(role, account, btn) {
+            document.getElementById("roleSelect").value = role;
+            document.getElementById("accountInput").value = account;
+            document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+@model List<Sach>
+@{
+    ViewData["Title"] = "Quản lý Đầu sách & Thể loại (LINQ to XML + XSD Guard)";
+    var dsTheLoai = ViewBag.DanhSachTheLoai as List<TheLoai> ?? new List<TheLoai>();
+    var editing = ViewBag.EditingSach as Sach;
+    string nextMaSach = ViewBag.NextMaSach ?? "S005";
+    string locTheLoai = ViewBag.LocTheLoai ?? "";
+}
+
+<div class="grid-split">
+    <!-- FORM THÊM / SỬA ĐẦU SÁCH -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">@(editing != null ? $"Cập nhật đầu sách {editing.MaSach}" : "Thêm đầu sách mới vào ThuVien.xml")</h3>
+                <p class="card-subtitle">Mọi thao tác ghi đều đi qua SaveWithValidation() kiểm tra ThuVien.xsd (BR01)</p>
+            </div>
+            @if (editing != null)
+            {
+                <a class="btn btn-outline btn-sm" asp-action="QuanLyXml">Hủy sửa</a>
+            }
+        </div>
+        <div class="card-body">
+            <form asp-action="@(editing != null ? "SuaSach" : "ThemSach")" method="post">
+                @Html.AntiForgeryToken()
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mã sách (Pattern: S[0-9]{3})</label>
+                        @if (editing != null)
+                        {
+                            <input name="MaSach" value="@editing.MaSach" class="form-control" readonly />
+                        }
+                        else
+                        {
+                            <input name="MaSach" value="@nextMaSach" class="form-control" required placeholder="VD: S005" />
+                        }
+                    </div>
+                    <div class="form-group">
+                        <label>Thể loại (FK_Sach_TheLoai)</label>
+                        <select name="MaTheLoai" class="form-control" required>
+                            @foreach (var tl in dsTheLoai)
+                            {
+                                <option value="@tl.MaTheLoai" selected="@(editing?.MaTheLoai == tl.MaTheLoai)">
+                                    @tl.MaTheLoai — @tl.TenTheLoai
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tên sách</label>
+                    <input name="TenSach" value="@editing?.TenSach" class="form-control" required placeholder="Nhập tên đầu sách..." />
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tác giả</label>
+                        <input name="TacGia" value="@editing?.TacGia" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Nhà xuất bản</label>
+                        <input name="NhaXuatBan" value="@editing?.NhaXuatBan" class="form-control" required />
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Năm XB (1990..2026)</label>
+                        <input name="NamXB" type="number" value="@(editing?.NamXB ?? 2026)" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>ISBN</label>
+                        <input name="ISBN" value="@editing?.ISBN" class="form-control" required placeholder="978-604-..." />
+                    </div>
+                    <div class="form-group">
+                        <label>Đơn giá (&gt; 0 VNĐ)</label>
+                        <input name="DonGia" type="number" value="@(editing != null ? editing.DonGia.ToString("0") : "120000")" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Số lượng tồn (&gt;= 0)</label>
+                        <input name="SoLuongTon" type="number" value="@(editing?.SoLuongTon ?? 10)" class="form-control" required />
+                    </div>
+                </div>
+
+                <div class="btn-row" style="margin-top:8px;">
+                    <button type="submit" class="btn btn-primary">
+                        @(editing != null ? "💾 Lưu cập nhật (Validate XSD)" : "➕ Thêm sách vào ThuVien.xml")
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- QUẢN LÝ THỂ LOẠI -->
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">Danh mục Thể loại (@dsTheLoai.Count)</h3>
+                <p class="card-subtitle">Mã thể loại theo mẫu TL[0-9]{2}</p>
+            </div>
+        </div>
+        <div class="card-body">
+            <form asp-action="ThemTheLoai" method="post" style="margin-bottom:16px;">
+                @Html.AntiForgeryToken()
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mã thể loại</label>
+                        <input name="MaTheLoai" class="form-control" placeholder="TL04" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Tên thể loại</label>
+                        <input name="TenTheLoai" class="form-control" placeholder="Khoa học dữ liệu" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mô tả</label>
+                    <input name="MoTa" class="form-control" placeholder="Mô tả ngắn thể loại..." />
+                </div>
+                <button type="submit" class="btn btn-outline btn-sm">+ Thêm thể loại</button>
+            </form>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên thể loại</th>
+                        <th class="text-center">Số sách</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var tl in dsTheLoai)
+                    {
+                        <tr>
+                            <td><span class="code-pill">@tl.MaTheLoai</span></td>
+                            <td>
+                                <div class="fw-bold">@tl.TenTheLoai</div>
+                                <div class="book-meta">@tl.MoTa</div>
+                            </td>
+                            <td class="text-center"><span class="badge badge-soft">@tl.SoDauSach</span></td>
+                            <td class="text-right">
+                                <form asp-action="XoaTheLoai" method="post" onsubmit="return confirm('Xóa thể loại @tl.MaTheLoai?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maTheLoai" value="@tl.MaTheLoai" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DANH SÁCH ĐẦU SÁCH -->
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3 class="card-title">Danh sách Đầu sách trong ThuVien.xml (@Model.Count đầu sách — Tổng tồn: @Model.Sum(s => s.SoLuongTon) cuốn)</h3>
+            <p class="card-subtitle">Tự động cảnh báo BR02 cho các đầu sách có SoLuongTon &lt; 5</p>
+        </div>
+        <form method="get" asp-action="QuanLyXml" class="btn-row">
+            <select name="maTheLoai" class="form-control" style="width:auto;" onchange="this.form.submit()">
+                <option value="">-- Tất cả thể loại --</option>
+                @foreach (var tl in dsTheLoai)
+                {
+                    <option value="@tl.MaTheLoai" selected="@(locTheLoai == tl.MaTheLoai)">@tl.MaTheLoai — @tl.TenTheLoai</option>
+                }
+            </select>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mã sách</th>
+                    <th>Tên sách &amp; ISBN</th>
+                    <th>Thể loại</th>
+                    <th>Tác giả / NXB</th>
+                    <th class="text-right">Đơn giá</th>
+                    <th class="text-center">Tồn kho</th>
+                    <th>Trạng thái (BR02)</th>
+                    <th class="text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td><span class="code-pill">@s.MaSach</span></td>
+                        <td>
+                            <div class="book-title">@s.TenSach</div>
+                            <div class="book-meta">ISBN: @s.ISBN • Năm @s.NamXB</div>
+                        </td>
+                        <td><span class="badge badge-soft">@s.MaTheLoai — @s.TenTheLoai</span></td>
+                        <td>
+                            <div>@s.TacGia</div>
+                            <div class="book-meta">@s.NhaXuatBan</div>
+                        </td>
+                        <td class="text-right fw-bold">@s.DonGia.ToString("N0") đ</td>
+                        <td class="text-center">
+                            <span class="stock-num @(s.IsSapHet ? "stock-low" : "stock-ok")">@s.SoLuongTon</span>
+                        </td>
+                        <td>
+                            <span class="badge @(s.IsSapHet ? "badge-danger" : "badge-success")">@s.TrangThaiKho</span>
+                        </td>
+                        <td class="text-right">
+                            <div class="btn-row" style="justify-content:flex-end;">
+                                <a class="btn btn-outline btn-sm" asp-action="QuanLyXml" asp-route-editId="@s.MaSach">Sửa</a>
+                                <form asp-action="XoaSach" method="post" onsubmit="return confirm('Xóa sách @s.MaSach? Lưu ý: XSD keyref sẽ chặn nếu sách đã có phiếu mượn hoặc hóa đơn.');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maSach" value="@s.MaSach" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<QuanLyThuVien xmlns="http://ute.udn.vn/xml/QuanLyThuVien" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://ute.udn.vn/xml/QuanLyThuVien ThuVien.xsd">
+  <DanhSachTheLoai xmlns="http://ute.udn.vn/xml/QuanLyThuVien">
+    <TheLoai MaTheLoai="TL01">
+      <TenTheLoai>Công nghệ thông tin</TenTheLoai>
+      <MoTa>Giáo trình lập trình, cơ sở dữ liệu, công nghệ XML và mạng máy tính</MoTa>
+    </TheLoai>
+    <TheLoai MaTheLoai="TL02">
+      <TenTheLoai>Kinh tế &amp; Quản trị</TenTheLoai>
+      <MoTa>Sách quản trị kinh doanh, tài chính doanh nghiệp và khởi nghiệp</MoTa>
+    </TheLoai>
+    <TheLoai MaTheLoai="TL03">
+      <TenTheLoai>Kỹ năng &amp; Ngoại ngữ</TenTheLoai>
+      <MoTa>Tài liệu luyện thi chứng chỉ ngoại ngữ và kỹ năng mềm</MoTa>
+    </TheLoai>
+  </DanhSachTheLoai>
+  <DanhSachSach xmlns="http://ute.udn.vn/xml/QuanLyThuVien">
+    <Sach MaSach="S001" MaTheLoai="TL01">
+      <TenSach>Công nghệ XML và Ứng dụng Web hiện đại</TenSach>
+      <TacGia>ThS. Ngô Lê Quân</TacGia>
+      <NhaXuatBan>NXB Đại học Đà Nẵng</NhaXuatBan>
+      <NamXB>2025</NamXB>
+      <ISBN>978-604-84-1025-4</ISBN>
+      <DonGia>125000</DonGia>
+      <SoLuongTon>18</SoLuongTon>
+    </Sach>
+    <Sach MaSach="S002" MaTheLoai="TL01">
+      <TenSach>Lập trình C# và LINQ to XML toàn tập</TenSach>
+      <TacGia>Trương Văn Quang</TacGia>
+      <NhaXuatBan>NXB Khoa học Kỹ thuật</NhaXuatBan>
+      <NamXB>2026</NamXB>
+      <ISBN>978-604-67-2190-8</ISBN>
+      <DonGia>160000</DonGia>
+      <SoLuongTon>4</SoLuongTon>
+    </Sach>
+    <Sach MaSach="S003" MaTheLoai="TL02">
+      <TenSach>Quản trị chuỗi cung ứng số</TenSach>
+      <TacGia>Phạm Ngọc Phi</TacGia>
+      <NhaXuatBan>NXB Kinh tế TP.HCM</NhaXuatBan>
+      <NamXB>2025</NamXB>
+      <ISBN>978-604-70-3112-5</ISBN>
+      <DonGia>145000</DonGia>
+      <SoLuongTon>12</SoLuongTon>
+    </Sach>
+    <Sach MaSach="S004" MaTheLoai="TL03">
+      <TenSach>Cẩm nang chinh phục chứng chỉ VSTEP B1</TenSach>
+      <TacGia>Hà Phước Bình</TacGia>
+      <NhaXuatBan>NXB Giáo dục Việt Nam</NhaXuatBan>
+      <NamXB>2025</NamXB>
+      <ISBN>978-604-91-0842-1</ISBN>
+      <DonGia>110000</DonGia>
+      <SoLuongTon>3</SoLuongTon>
+    </Sach>
+  </DanhSachSach>
+  <DanhSachDocGia>
+    <DocGia MaDocGia="DG001">
+      <HoTen>Trương Văn Quang</HoTen>
+      <NgaySinh>2006-05-15</NgaySinh>
+      <Email>quang.tv@ute.udn.vn</Email>
+      <DienThoai>0905123456</DienThoai>
+      <NgayCapThe>2026-01-10</NgayCapThe>
+      <HanThe>2027-06-30</HanThe>
+    </DocGia>
+    <DocGia MaDocGia="DG002">
+      <HoTen>Phạm Ngọc Phi</HoTen>
+      <NgaySinh>2006-08-22</NgaySinh>
+      <Email>phi.pn@ute.udn.vn</Email>
+      <DienThoai>0914234567</DienThoai>
+      <NgayCapThe>2026-01-12</NgayCapThe>
+      <HanThe>2027-06-30</HanThe>
+    </DocGia>
+    <DocGia MaDocGia="DG003">
+      <HoTen>Hà Phước Bình</HoTen>
+      <NgaySinh>2006-11-09</NgaySinh>
+      <Email>binh.hp@ute.udn.vn</Email>
+      <DienThoai>0935345678</DienThoai>
+      <NgayCapThe>2026-02-01</NgayCapThe>
+      <HanThe>2027-06-30</HanThe>
+    </DocGia>
+    <DocGia MaDocGia="DG004">
+      <HoTen>Lê Thị Minh Anh</HoTen>
+      <NgaySinh>2005-03-19</NgaySinh>
+      <Email>anh.ltm@ute.udn.vn</Email>
+      <DienThoai>0987456789</DienThoai>
+      <NgayCapThe>2025-09-01</NgayCapThe>
+      <HanThe>2026-11-30</HanThe>
+    </DocGia>
+  </DanhSachDocGia>
+  <DanhSachPhieuMuon>
+    <PhieuMuon MaPhieuMuon="PM001" MaDocGia="DG002">
+      <NgayMuon>2026-12-01</NgayMuon>
+      <NgayHenTra>2026-12-10</NgayHenTra>
+      <TrangThai>Quá hạn</TrangThai>
+      <TienPhat>60000</TienPhat>
+      <ChiTietMuon>
+        <MucMuon MaSach="S001">
+          <SoLuong>1</SoLuong>
+        </MucMuon>
+        <MucMuon MaSach="S002">
+          <SoLuong>1</SoLuong>
+        </MucMuon>
+      </ChiTietMuon>
+    </PhieuMuon>
+    <PhieuMuon MaPhieuMuon="PM002" MaDocGia="DG003">
+      <NgayMuon>2026-12-08</NgayMuon>
+      <NgayHenTra>2026-12-22</NgayHenTra>
+      <TrangThai>Đang mượn</TrangThai>
+      <TienPhat>0</TienPhat>
+      <ChiTietMuon>
+        <MucMuon MaSach="S004">
+          <SoLuong>1</SoLuong>
+        </MucMuon>
+      </ChiTietMuon>
+    </PhieuMuon>
+  </DanhSachPhieuMuon>
+  <DanhSachHoaDon>
+    <HoaDon MaHoaDon="HD001" MaDocGia="DG001">
+      <NgayLap>2026-12-15T14:30:00</NgayLap>
+      <TongTien>270000</TongTien>
+      <GhiChu>Mua giáo trình học kỳ I</GhiChu>
+      <ChiTietHoaDon>
+        <MucMua MaSach="S001">
+          <SoLuong>1</SoLuong>
+          <DonGiaBan>125000</DonGiaBan>
+        </MucMua>
+        <MucMua MaSach="S003">
+          <SoLuong>1</SoLuong>
+          <DonGiaBan>145000</DonGiaBan>
+        </MucMua>
+      </ChiTietHoaDon>
+    </HoaDon>
+  </DanhSachHoaDon>
+</QuanLyThuVien>

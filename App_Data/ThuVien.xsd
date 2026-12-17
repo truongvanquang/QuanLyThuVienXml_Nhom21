@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://ute.udn.vn/xml/QuanLyThuVien"
+           xmlns:tv="http://ute.udn.vn/xml/QuanLyThuVien"
+           elementFormDefault="qualified">
+
+  <!-- ==================== 7 KIỂU ĐƠN GIẢN (SIMPLE TYPES) ==================== -->
+  <xs:simpleType name="MaTheLoaiType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="TL[0-9]{2}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaSachType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="S[0-9]{3}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaDocGiaType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="DG[0-9]{3}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaPhieuMuonType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="PM[0-9]{3}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaHoaDonType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="HD[0-9]{3}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DienThoaiType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="0[0-9]{9}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TrangThaiMuonType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Đang mượn" />
+      <xs:enumeration value="Đã trả" />
+      <xs:enumeration value="Quá hạn" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ==================== KIỂU RÀNG BUỘC MIỀN GIÁ TRỊ ==================== -->
+  <xs:simpleType name="NamXBType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1990" />
+      <xs:maxInclusive value="2026" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DonGiaType">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TienKhongAmType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoLuongTonType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoLuongMuonType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1" />
+      <xs:maxInclusive value="5" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SoLuongMuaType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="NonEmptyStringType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- ==================== PHẦN TỬ GỐC QUANLYTHUVIEN ==================== -->
+  <xs:element name="QuanLyThuVien">
+    <xs:complexType>
+      <xs:sequence>
+        <!-- 1. Danh sách Thể loại -->
+        <xs:element name="DanhSachTheLoai">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TheLoai" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="TenTheLoai" type="tv:NonEmptyStringType" />
+                    <xs:element name="MoTa" type="xs:string" minOccurs="0" />
+                  </xs:sequence>
+                  <xs:attribute name="MaTheLoai" type="tv:MaTheLoaiType" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- 2. Danh sách Sách -->
+        <xs:element name="DanhSachSach">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Sach" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="TenSach" type="tv:NonEmptyStringType" />
+                    <xs:element name="TacGia" type="tv:NonEmptyStringType" />
+                    <xs:element name="NhaXuatBan" type="tv:NonEmptyStringType" />
+                    <xs:element name="NamXB" type="tv:NamXBType" />
+                    <xs:element name="ISBN" type="tv:NonEmptyStringType" />
+                    <xs:element name="DonGia" type="tv:DonGiaType" />
+                    <xs:element name="SoLuongTon" type="tv:SoLuongTonType" />
+                  </xs:sequence>
+                  <xs:attribute name="MaSach" type="tv:MaSachType" use="required" />
+                  <xs:attribute name="MaTheLoai" type="tv:MaTheLoaiType" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- 3. Danh sách Độc giả -->
+        <xs:element name="DanhSachDocGia">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="DocGia" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="HoTen" type="tv:NonEmptyStringType" />
+                    <xs:element name="NgaySinh" type="xs:date" />
+                    <xs:element name="Email" type="tv:NonEmptyStringType" />
+                    <xs:element name="DienThoai" type="tv:DienThoaiType" />
+                    <xs:element name="NgayCapThe" type="xs:date" />
+                    <xs:element name="HanThe" type="xs:date" />
+                  </xs:sequence>
+                  <xs:attribute name="MaDocGia" type="tv:MaDocGiaType" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- 4. Danh sách Phiếu mượn -->
+        <xs:element name="DanhSachPhieuMuon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="PhieuMuon" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="NgayMuon" type="xs:date" />
+                    <xs:element name="NgayHenTra" type="xs:date" />
+                    <xs:element name="NgayTraThucTe" type="xs:date" minOccurs="0" />
+                    <xs:element name="TrangThai" type="tv:TrangThaiMuonType" />
+                    <xs:element name="TienPhat" type="tv:TienKhongAmType" />
+                    <xs:element name="ChiTietMuon">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="MucMuon" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="SoLuong" type="tv:SoLuongMuonType" />
+                                <xs:element name="TinhTrangKhiTra" type="xs:string" minOccurs="0" />
+                              </xs:sequence>
+                              <xs:attribute name="MaSach" type="tv:MaSachType" use="required" />
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="MaPhieuMuon" type="tv:MaPhieuMuonType" use="required" />
+                  <xs:attribute name="MaDocGia" type="tv:MaDocGiaType" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- 5. Danh sách Hóa đơn bán sách -->
+        <xs:element name="DanhSachHoaDon">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="HoaDon" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="NgayLap" type="xs:dateTime" />
+                    <xs:element name="TongTien" type="tv:TienKhongAmType" />
+                    <xs:element name="GhiChu" type="xs:string" minOccurs="0" />
+                    <xs:element name="ChiTietHoaDon">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="MucMua" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:sequence>
+                                <xs:element name="SoLuong" type="tv:SoLuongMuaType" />
+                                <xs:element name="DonGiaBan" type="tv:DonGiaType" />
+                              </xs:sequence>
+                              <xs:attribute name="MaSach" type="tv:MaSachType" use="required" />
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="MaHoaDon" type="tv:MaHoaDonType" use="required" />
+                  <xs:attribute name="MaDocGia" type="tv:MaDocGiaType" use="optional" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+
+    <!-- ==================== KHÓA CHÍNH (XS:KEY) ==================== -->
+    <xs:key name="PK_TheLoai">
+      <xs:selector xpath="tv:DanhSachTheLoai/tv:TheLoai" />
+      <xs:field xpath="@MaTheLoai" />
+    </xs:key>
+
+    <xs:key name="PK_Sach">
+      <xs:selector xpath="tv:DanhSachSach/tv:Sach" />
+      <xs:field xpath="@MaSach" />
+    </xs:key>
+
+    <xs:key name="PK_DocGia">
+      <xs:selector xpath="tv:DanhSachDocGia/tv:DocGia" />
+      <xs:field xpath="@MaDocGia" />
+    </xs:key>
+
+    <xs:key name="PK_PhieuMuon">
+      <xs:selector xpath="tv:DanhSachPhieuMuon/tv:PhieuMuon" />
+      <xs:field xpath="@MaPhieuMuon" />
+    </xs:key>
+
+    <xs:key name="PK_HoaDon">
+      <xs:selector xpath="tv:DanhSachHoaDon/tv:HoaDon" />
+      <xs:field xpath="@MaHoaDon" />
+    </xs:key>
+
+    <!-- ==================== KHÓA NGOẠI (XS:KEYREF) ==================== -->
+    <xs:keyref name="FK_Sach_TheLoai" refer="tv:PK_TheLoai">
+      <xs:selector xpath="tv:DanhSachSach/tv:Sach" />
+      <xs:field xpath="@MaTheLoai" />
+    </xs:keyref>
+
+    <xs:keyref name="FK_PhieuMuon_DocGia" refer="tv:PK_DocGia">
+      <xs:selector xpath="tv:DanhSachPhieuMuon/tv:PhieuMuon" />
+      <xs:field xpath="@MaDocGia" />
+    </xs:keyref>
+
+    <xs:keyref name="FK_MucMuon_Sach" refer="tv:PK_Sach">
+      <xs:selector xpath="tv:DanhSachPhieuMuon/tv:PhieuMuon/tv:ChiTietMuon/tv:MucMuon" />
+      <xs:field xpath="@MaSach" />
+    </xs:keyref>
+
+    <xs:keyref name="FK_MucMua_Sach" refer="tv:PK_Sach">
+      <xs:selector xpath="tv:DanhSachHoaDon/tv:HoaDon/tv:ChiTietHoaDon/tv:MucMua" />
+      <xs:field xpath="@MaSach" />
+    </xs:keyref>
+  </xs:element>
+</xs:schema>
